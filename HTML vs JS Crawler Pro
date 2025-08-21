@@ -1,0 +1,35 @@
+import requests
+from bs4 import BeautifulSoup
+from selenium import webdriver
+from difflib import unified_diff
+
+def get_html_raw(url):
+    response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"})
+    return response.text
+
+def get_html_js(url):
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    driver = webdriver.Chrome(options=options)
+    driver.get(url)
+    rendered_html = driver.page_source
+    driver.quit()
+    return rendered_html
+
+def compare_html(url):
+    raw_html = get_html_raw(url)
+    js_html = get_html_js(url)
+    
+    diff = unified_diff(
+        raw_html.splitlines(), 
+        js_html.splitlines(), 
+        fromfile="Raw HTML", 
+        tofile="JS Rendered HTML",
+        lineterm=""
+    )
+    
+    return "\n".join(diff)
+
+if __name__ == "__main__":
+    test_url = "https://utkarshbhushan.com"
+    print(compare_html(test_url))
